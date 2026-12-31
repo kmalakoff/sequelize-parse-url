@@ -28,7 +28,13 @@ export default function parseUrl(sourceUrl: string, options: ParseOptions = {}):
   }
 
   if (urlParts.pathname) {
-    parsed.database = urlParts.pathname.replace(/^\//, '');
+    const database = urlParts.pathname.replace(/^\//, '');
+    try {
+      parsed.database = decodeURIComponent(database);
+    } catch {
+      // Paths with literal percent signs or invalid UTF-8 were accepted as-is.
+      parsed.database = database;
+    }
   }
 
   if (urlParts.port) {
@@ -36,9 +42,8 @@ export default function parseUrl(sourceUrl: string, options: ParseOptions = {}):
   }
 
   if (urlParts.auth) {
-    const authParts = urlParts.auth.split(':');
-    parsed.username = authParts[0];
-    if (authParts.length > 1) parsed.password = authParts.slice(1).join(':');
+    parsed.username = decodeURIComponent(urlParts.username);
+    if (urlParts.password) parsed.password = decodeURIComponent(urlParts.password);
   }
 
   if (urlParts.query) {
